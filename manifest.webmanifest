@@ -1,0 +1,18 @@
+{
+  "name": "Agony AI",
+  "short_name": "Agony AI",
+  "description": "Write or speak what's on your mind, then talk it through with Aunt Agony — a warm, straight-talking agony aunt powered by the AI endpoint you choose.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf4ec",
+  "theme_color": "#8e2a50",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

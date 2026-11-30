@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+/* Apply the saved theme before first paint to avoid a flash. */
+try {
+  var saved = JSON.parse(localStorage.getItem('agony-ai') || 'null');
+  if (saved && saved.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+} catch (e) {}
+</script>
+<title>Agony AI — telinga yang mendengar kapan pun</title>
+<meta name="description" content="Tulis atau ucapkan apa yang ada di pikiranmu, lalu bicarakan dengan Aunt Agony — seorang tante penasehat yang hangat dan blak-blakan, ditenagai endpoint AI pilihanmu sendiri.">
+<meta name="keywords" content="agony aunt, advice column, AI chat, Dear Aunt Agony, personal advice, AI counselor, bring your own AI, private AI chat">
+<meta name="author" content="AIKit">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" id="themeColor" content="#faf4ec">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://jctansg.github.io/agony-ai/id.html">
+<link rel="alternate" hreflang="en" href="https://jctansg.github.io/agony-ai/">
+<link rel="alternate" hreflang="zh" href="https://jctansg.github.io/agony-ai/zh.html">
+<link rel="alternate" hreflang="hi" href="https://jctansg.github.io/agony-ai/hi.html">
+<link rel="alternate" hreflang="es" href="https://jctansg.github.io/agony-ai/es.html">
+<link rel="alternate" hreflang="fr" href="https://jctansg.github.io/agony-ai/fr.html">
+<link rel="alternate" hreflang="id" href="https://jctansg.github.io/agony-ai/id.html">
+<link rel="alternate" hreflang="pt" href="https://jctansg.github.io/agony-ai/pt.html">
+<link rel="alternate" hreflang="ru" href="https://jctansg.github.io/agony-ai/ru.html">
+<link rel="alternate" hreflang="ar" href="https://jctansg.github.io/agony-ai/ar.html">
+<link rel="alternate" hreflang="ja" href="https://jctansg.github.io/agony-ai/ja.html">
+<link rel="alternate" hreflang="ko" href="https://jctansg.github.io/agony-ai/ko.html">
+<link rel="alternate" hreflang="vn" href="https://jctansg.github.io/agony-ai/vn.html">
+<link rel="alternate" hreflang="x-default" href="https://jctansg.github.io/agony-ai/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jctansg.github.io/agony-ai/id.html">
+<meta property="og:title" content="Agony AI — telinga yang mendengar kapan pun">
+<meta property="og:description" content="Tulis atau ucapkan apa yang ada di pikiranmu, lalu bicarakan dengan Aunt Agony — seorang tante penasehat yang hangat dan blak-blakan, ditenagai endpoint AI pilihanmu sendiri.">
+<meta property="og:site_name" content="AIKit">
+<meta property="og:locale" content="id_ID">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="hi_IN">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="id_ID">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="ar_SA">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:image" content="https://jctansg.github.io/agony-ai/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="Agony AI — a warm AI advice column that listens, powered by your own AI endpoint">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Agony AI — telinga yang mendengar kapan pun">
+<meta name="twitter:description" content="Tulis atau ucapkan apa yang ada di pikiranmu, lalu bicarakan dengan Aunt Agony — seorang tante penasehat yang hangat dan blak-blakan, ditenagai endpoint AI pilihanmu sendiri.">
+<meta name="twitter:image" content="https://jctansg.github.io/agony-ai/og-image.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "url": "https://jctansg.github.io/agony-ai/id.html",
+  "inLanguage": "id",
+  "name": "Agony AI",
+  "description": "Tulis atau ucapkan apa yang ada di pikiranmu, lalu bicarakan dengan Aunt Agony — seorang tante penasehat yang hangat dan blak-blakan, ditenagai endpoint AI pilihanmu sendiri.",
+  "applicationCategory": "LifestyleApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "featureList": [
+    "Letter-style AI advice chat with a warm agony-aunt persona",
+    "On-device voice dictation via Whisper",
+    "Bring your own OpenAI-compatible AI endpoint",
+    "Private by default — everything stays in your browser"
+  ]
+}
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2040%2040%27%3E%3Crect%20width%3D%2740%27%20height%3D%2740%27%20rx%3D%2711%27%20fill%3D%27%25238e2a50%27%2F%3E%3Cpath%20d%3D%27M20%2033.5C10.8%2027.2%207%2022.8%207%2017.8%207%2013.9%2010.1%2011%2013.8%2011c2.3%200%204%201.2%206.2%203.7C22.2%2012.2%2023.9%2011%2026.2%2011c3.7%200%206.8%202.9%206.8%206.8%200%205-3.8%209.4-13%2015.7z%27%20fill%3D%27%2523fbe9ee%27%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="bar">
+    <button class="brand" id="brandHome" type="button" title="Agony AI home" data-i18n-attr="title:brand.home">
+      <span class="seal" aria-hidden="true"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 33.5C10.8 27.2 7 22.8 7 17.8 7 13.9 10.1 11 13.8 11c2.3 0 4 1.2 6.2 3.7C22.2 12.2 23.9 11 26.2 11c3.7 0 6.8 2.9 6.8 6.8 0 5-3.8 9.4-13 15.7z" fill="currentColor"/></svg></span>
+      <span>
+        <span class="brandName">Agony AI</span>
+      </span>
+    </button>
+    <div class="barRight">
+      <button class="statusPill" id="statusPill" type="button" title="Open AI settings" data-i18n-attr="title:status.pillTitle">
+        <i></i><span id="statusText">No endpoint</span>
+      </button>
+      <button class="btn primary tiny connectBtn" id="connectBtn" type="button" hidden>
+        <svg class="connectIco" viewBox="5 1 14 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>
+        <span class="connectTxt" data-i18n="connect.btn">Connect your AI</span><span class="connectShort">AI</span>
+      </button>
+      <div class="lang-select" id="langSelect">
+        <button class="lang-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+          <span class="lang-full">English</span><span class="lang-code">EN</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <ul class="lang-menu" role="listbox" hidden>
+          <li role="option" data-value="index.html" data-full="English" data-code="EN" aria-selected="false">English</li>
+          <li role="option" data-value="zh.html" data-full="中文" data-code="ZH" aria-selected="false">中文</li>
+          <li role="option" data-value="hi.html" data-full="हिन्दी" data-code="HI" aria-selected="false">हिन्दी</li>
+          <li role="option" data-value="es.html" data-full="Español" data-code="ES" aria-selected="false">Español</li>
+          <li role="option" data-value="fr.html" data-full="Français" data-code="FR" aria-selected="false">Français</li>
+          <li role="option" data-value="id.html" data-full="Bahasa Indonesia" data-code="ID" aria-selected="true">Bahasa Indonesia</li>
+          <li role="option" data-value="pt.html" data-full="Português" data-code="PT" aria-selected="false">Português</li>
+          <li role="option" data-value="ru.html" data-full="Русский" data-code="RU" aria-selected="false">Русский</li>
+          <li role="option" data-value="ar.html" data-full="العربية" data-code="AR" aria-selected="false">العربية</li>
+          <li role="option" data-value="ja.html" data-full="日本語" data-code="JA" aria-selected="false">日本語</li>
+          <li role="option" data-value="ko.html" data-full="한국어" data-code="KO" aria-selected="false">한국어</li>
+          <li role="option" data-value="vn.html" data-full="Tiếng Việt" data-code="VN" aria-selected="false">Tiếng Việt</li>
+        </ul>
+      </div>
+      <button class="shareBtn" id="shareBtn" type="button" data-i18n-attr="aria-label:nav.share;title:nav.share" aria-label="Share" title="Share">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span class="shareTxt" data-i18n="nav.share">Share</span>
+      </button>
+      <button class="iconBtn" id="themeBtn" type="button" aria-label="Switch to dark theme" title="Switch to dark theme" data-i18n-attr="aria-label:theme.toDark;title:theme.toDark">
+        <svg class="iconSun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4L7 7M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg>
+        <svg class="iconMoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.2 8.2 0 019.5 4a8.3 8.3 0 1010.5 10.5z"/></svg>
+      </button>
+      <button class="iconBtn" id="settingsBtn" type="button" aria-label="AI settings" title="AI settings" data-i18n-attr="aria-label:settings.aria;title:settings.aria">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8M17 7h3M4 17h3M12 17h8"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ============ LETTER ============ -->
+  <section id="setupView" class="setupWrap">
+    <div class="setup">
+      <div class="hero">
+        <p class="eyebrow" data-i18n="hero.eyebrow">Tell it like it is</p>
+        <h1 data-i18n-html="hero.h1">Dear Aunt Agony, <em>here's the mess.</em></h1>
+        <p class="lede" data-i18n="hero.lede">The row that keeps circling back. The friend who's gone quiet. The thing you can't say out loud yet. Write it down or just speak — Aunt Agony listens, asks the questions nobody else does, and never judges.</p>
+        <ol class="steps">
+          <li><span>01</span><span data-i18n-html="step1"><b>Say it plainly</b> — type it, or tap the mic and talk.</span></li>
+          <li><span>02</span><span data-i18n-html="step2"><b>Get a straight answer</b> — warm, honest, and on your side.</span></li>
+          <li><span>03</span><span data-i18n-html="step3"><b>Keep talking</b> — follow-ups, what-ifs, and what to say next.</span></li>
+        </ol>
+        <p class="signature" data-i18n-html="signature">Private by default · <b>Nothing leaves this device except to your AI</b></p>
+      </div>
+
+      <form class="letter" id="setupForm" novalidate>
+        <div class="resume" id="resumeCard" hidden>
+          <div>
+            <b id="resumeTitle">A letter in progress</b>
+            <span id="resumeMeta">0 messages</span>
+          </div>
+          <button class="btn ghost tiny" id="resumeBtn" type="button" data-i18n="resume.btn">Continue reading</button>
+        </div>
+
+        <div class="letterHead">
+          <span class="letterTo" data-i18n="letter.to">Dear Aunt Agony,</span>
+          <span class="stepLabel" data-i18n-html="step.label"><b>01</b>Your letter</span>
+        </div>
+
+        <div class="ruled">
+          <textarea id="qInput" maxlength="2000" aria-label="Your question for Aunt Agony" data-i18n-attr="aria-label:q.aria;placeholder:q.placeholder" placeholder="My sister and I haven't spoken since the wedding, and I don't know if I should be the one to reach out…"></textarea>
+        </div>
+
+        <div class="voiceRow">
+          <button class="micBtn" id="micSetup" type="button" aria-label="Dictate your letter" data-i18n-attr="aria-label:mic.setupAria">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.2a3.2 3.2 0 0 0 3.2-3.2V5.6a3.2 3.2 0 0 0-6.4 0V11a3.2 3.2 0 0 0 3.2 3.2Z"/><path d="M18 11a6 6 0 0 1-12 0M12 17.2V21M8.6 21h6.8"/></svg>
+            <span id="micSetupLabel" data-i18n="mic.speak">Speak it instead</span>
+          </button>
+          <p class="voiceNote" id="voiceNote" data-i18n="voice.noteIdle">Dictation runs on this device with Whisper. The model downloads once, on first use.</p>
+        </div>
+
+        <div class="beginRow">
+          <button class="btn primary" id="askBtn" type="submit" data-i18n="ask.btn">Send my letter →</button>
+          <button class="btn ghost" id="setupSettings" type="button" data-i18n="setup.settings">AI settings</button>
+        </div>
+        <p class="fine" id="setupStatus"></p>
+        <p class="fine" data-i18n-html="crisis"><b>Not a crisis service.</b> Aunt Agony is an AI, not a therapist or a doctor. If you are in danger or thinking about harming yourself, please contact your local emergency number or a crisis line — right now, before anything else.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ CHAT ============ -->
+  <section id="chatView" class="chatView" hidden aria-label="Conversation with Aunt Agony" data-i18n-attr="aria-label:chat.aria">
+    <div class="chatBar">
+      <button class="miniBtn" id="homeBtn" type="button" data-i18n="chat.home">← Letter</button>
+      <div class="barMeta"><span class="tag" id="chatTag" data-i18n="chat.tag">On your mind</span></div>
+      <button class="miniBtn" id="newBtn" type="button" data-i18n="chat.new">New</button>
+    </div>
+
+    <div class="thread" id="thread" role="log" aria-live="polite" aria-label="Messages" data-i18n-attr="aria-label:chat.threadAria"></div>
+
+    <div class="followUps" id="followUps" hidden></div>
+
+    <div class="errBanner" id="errBanner" hidden>
+      <p id="errText"></p>
+      <button id="retryBtn" type="button" data-i18n="chat.retry">Try again</button>
+    </div>
+
+    <div class="composerWrap">
+      <form class="composer" id="composerForm">
+        <button class="cBtn" id="micChat" type="button" aria-label="Dictate a message" title="Dictate a message" data-i18n-attr="aria-label:mic.chatAria;title:voice.dictate">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.2a3.2 3.2 0 0 0 3.2-3.2V5.6a3.2 3.2 0 0 0-6.4 0V11a3.2 3.2 0 0 0 3.2 3.2Z"/><path d="M18 11a6 6 0 0 1-12 0M12 17.2V21M8.6 21h6.8"/></svg>
+        </button>
+        <textarea id="chatInput" rows="1" maxlength="2000" placeholder="Say more, or ask what she'd do…" aria-label="Message Aunt Agony" data-i18n-attr="placeholder:chat.placeholder;aria-label:chat.inputAria"></textarea>
+        <button class="sendBtn stop" id="stopBtn" type="button" aria-label="Stop reply" title="Stop" hidden data-i18n-attr="aria-label:chat.stopAria;title:chat.stopTitle">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.8"/></svg>
+        </button>
+        <button class="sendBtn" id="sendBtn" type="submit" aria-label="Send" title="Send" disabled data-i18n-attr="aria-label:chat.sendAria;title:chat.sendTitle">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5v-15M5.5 11 12 4.5 18.5 11"/></svg>
+        </button>
+      </form>
+      <p class="composerNote" data-i18n="composer.note">Aunt Agony is an AI and can be wrong. She is not a substitute for a therapist, doctor or emergency service.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" id="foot">
+  <div class="footIcons">
+    <button class="footIcon" id="footShare" type="button" data-i18n-attr="aria-label:foot.share;title:foot.share" aria-label="Share" title="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
+    <button class="footIcon" id="contactBtn" data-contact-open type="button" data-i18n-attr="aria-label:foot.contact;title:foot.contact" aria-label="Contact" title="Contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></button>
+    <a class="footIcon" href="https://github.com/jctansg" target="_blank" rel="noopener" data-i18n-attr="aria-label:foot.gh;title:foot.gh" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.75 2.69 1.25 3.34.95.11-.74.4-1.25.72-1.53-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a>
+  </div>
+</footer>
+
+<!-- ============ RECORDER ============ -->
+<div class="recWrap" id="recWrap" hidden>
+  <div class="recCard" role="dialog" aria-label="Recording your voice" data-i18n-attr="aria-label:rec.aria">
+    <span class="recDot" aria-hidden="true"></span>
+    <div class="recText">
+      <b data-i18n="rec.listening">Listening…</b>
+      <span id="recHint" data-i18n="rec.hint">Speak naturally, then tap Done.</span>
+    </div>
+    <span class="recTimer" id="recTimer">0:00</span>
+    <div class="recActions">
+      <button class="btn ghost tiny" id="recCancel" type="button" data-i18n="rec.cancel">Cancel</button>
+      <button class="btn primary tiny" id="recDone" type="button" data-i18n="rec.done">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SETTINGS ============ -->
+<div class="sheet" id="confirmSheet" hidden>
+  <div class="sheetBackdrop" data-confirm-cancel></div>
+  <div class="sheetPanel confirmPanel" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <div class="sheetHead">
+      <div>
+        <h2 id="confirmTitle" data-i18n="confirm.title">Start over?</h2>
+        <p id="confirmText"></p>
+      </div>
+    </div>
+    <div class="confirmActions">
+      <button class="btn ghost" type="button" data-confirm-cancel data-i18n="confirm.cancel">Cancel</button>
+      <button class="btn primary" type="button" id="confirmOk" data-i18n="confirm.ok">Start over</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="settingsSheet" hidden>
+  <div class="sheetBackdrop" data-close-settings></div>
+  <form class="sheetPanel" id="settingsForm" novalidate aria-labelledby="settingsTitle">
+    <div class="sheetHead">
+      <div>
+        <h2 id="settingsTitle" data-i18n="settings.title">AI settings</h2>
+        <p data-i18n="settings.sub">Any OpenAI-compatible chat completions API: OpenAI, OpenRouter, Groq, LM Studio, Ollama, vLLM…</p>
+      </div>
+      <button class="closeBtn" type="button" data-close-settings aria-label="Close settings" data-i18n-attr="aria-label:settings.closeAria">✕</button>
+    </div>
+
+    <div class="field" style="margin-top:0">
+      <label for="cfgUrl"><span data-i18n="settings.url">Base URL</span> <span>https://…</span></label>
+      <input class="input" id="cfgUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://api.openai.com/v1">
+      <p class="hintLine"><span data-i18n="settings.resolved">Resolved endpoint:</span> <code id="cfgResolved">—</code></p>
+    </div>
+
+    <div class="field">
+      <label for="cfgKey"><span data-i18n="settings.key">API key</span> <span data-i18n="settings.keyNote">stored in this browser</span></label>
+      <div class="keyRow">
+        <input class="input" id="cfgKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-…">
+        <button class="btn ghost tiny" id="toggleKey" type="button" data-i18n="settings.show">Show</button>
+      </div>
+      <p class="hintLine" data-i18n="settings.keyHint">Leave blank for local servers that need no auth.</p>
+    </div>
+
+    <div class="field">
+      <label for="cfgModel"><span data-i18n="settings.model">Model</span> <span data-i18n="settings.modelNote">exact id</span></label>
+      <div class="keyRow">
+        <input class="input" id="cfgModel" type="text" autocomplete="off" spellcheck="false" placeholder="gpt-4o-mini">
+        <button class="btn ghost tiny" id="fetchModels" type="button" data-i18n="settings.list">List</button>
+      </div>
+      <div class="modelChips" id="modelChips" hidden></div>
+    </div>
+
+    <div class="field">
+      <label for="cfgTemp"><span data-i18n="settings.temp">Warmth of tone</span> <span data-i18n="settings.tempNote">measured ← → more forthright</span></label>
+      <div class="keyRow" style="align-items:center">
+        <input id="cfgTemp" type="range" min="0" max="1.2" step="0.05" value="0.7" style="flex:1 1 auto;accent-color:var(--accent);height:24px">
+        <span id="cfgTempVal" style="font-family:var(--mono);font-size:11px;color:var(--ink-2);min-width:34px;text-align:right">0.70</span>
+      </div>
+    </div>
+
+    <div class="toggleRow">
+      <div class="tl">
+        <label for="cfgVoice" data-i18n="settings.voiceLabel">Voice dictation</label>
+        <p class="th" data-i18n="settings.voiceDesc">Download a speech-to-text model (Whisper, roughly 500 MB on first use) and keep it in this browser. Audio never leaves the device.</p>
+      </div>
+      <input type="checkbox" class="switch" id="cfgVoice">
+    </div>
+
+    <div class="sheetFoot">
+      <button class="btn ghost" id="testConn" type="button" data-i18n="settings.test">Test connection</button>
+      <button class="btn primary" type="submit" data-i18n="settings.save">Save settings</button>
+      <div class="testResult" id="testResult"></div>
+    </div>
+
+    <p class="privacy" data-i18n-html="settings.privacy"><b>Privacy:</b> this page has no backend. Your API key, letter and conversation stay in this browser's localStorage, and requests go only to the endpoint you enter. The endpoint must accept browser requests (CORS).</p>
+  </form>
+</div>
+
+<script type="module" src="app.js"></script>
+<script>
+  // Register the service worker so the app shell and fonts are cached
+  // and the page keeps working without an internet connection. AI calls
+  // still go straight to the user's own endpoint.
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+</script>
+
+<!-- ============================ CONTACT ============================ -->
+<div class="sheet" id="contactSheet" hidden>
+  <div class="sheetBackdrop" data-close-contact></div>
+  <div class="sheetPanel contactPanel" role="dialog" aria-modal="true" aria-labelledby="contactTitle">
+    <div class="sheetHead">
+      <h2 id="contactTitle" data-i18n="contact.title">Contact</h2>
+      <button class="closeBtn" type="button" data-close-contact aria-label="Close" title="Close">✕</button>
+    </div>
+    <form id="contactForm" novalidate>
+      <label class="cField"><span data-i18n="contact.name">Name</span>
+        <input class="input" id="cfName" name="name" type="text" required maxlength="100" autocomplete="name">
+      </label>
+      <label class="cField"><span data-i18n="contact.email">Email</span>
+        <input class="input" id="cfEmail" name="email" type="email" required maxlength="200" autocomplete="email">
+      </label>
+      <label class="cField"><span data-i18n="contact.message">Message</span>
+        <textarea class="input" id="cfMessage" name="message" rows="5" required minlength="10" maxlength="5000"></textarea>
+      </label>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn primary cSend" id="cfSend" type="submit"><span data-i18n="contact.send">Send</span></button>
+      <p class="cStatus" id="contactStatus" role="status" hidden></p>
+    </form>
+  </div>
+</div>
+</body>
+</html>
