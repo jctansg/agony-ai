@@ -19,6 +19,7 @@ const AI_REPLY_LANG='LANGUAGE: Always write your entire reply in '+AI_LANG_NAME+
 
 applyStaticI18n();
 
+// All app state and logic lives inside this closure to keep globals clean.
 (function(){
 'use strict';
 
@@ -42,13 +43,38 @@ const S = {
 /* ------------------------------------------------------------------ *
  * Helpers
  * ------------------------------------------------------------------ */
+/**
+ * querySelector shorthand scoped to the document (or a given root).
+ * @param {string} sel - CSS selector
+ * @param {ParentNode} [root] - search root, defaults to document
+ * @returns {Element|null}
+ */
 const $ = (sel, root) => (root || document).querySelector(sel);
+/**
+ * querySelectorAll shorthand returning a plain Array.
+ * @param {string} sel - CSS selector
+ * @param {ParentNode} [root] - search root, defaults to document
+ * @returns {Element[]}
+ */
 const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+/**
+ * HTML-escape a value for safe interpolation into markup.
+ * @param {*} s - value to escape (null/undefined become empty string)
+ * @returns {string} escaped HTML-safe string
+ */
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => (
   { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]
 ));
+/**
+ * Short unique id for message records.
+ * @returns {string} random base36 id
+ */
 const uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
 
+/**
+ * Persist config, theme, draft and message history to localStorage 'agony-ai'.
+ * Side effect: on quota errors retries once without message history so cfg/draft survive.
+ */
 function save(){
   try {
     localStorage.setItem(LS_KEY, JSON.stringify({
@@ -60,6 +86,10 @@ function save(){
   }
 }
 
+/**
+ * Restore persisted state from localStorage into S, sanitizing stored messages.
+ * Side effects: mutates S; sets S.error when a trailing empty reply shows the app died mid-stream.
+ */
 function load(){
   let d = null;
   try { d = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch(e) { d = null; }
@@ -90,6 +120,11 @@ function load(){
 }
 
 let toastTimer = 0;
+/**
+ * Show a transient status toast, replacing any existing one.
+ * @param {string} msg - message text
+ * Side effect: appends a DOM node that removes itself after ~3.4s.
+ */
 function toast(msg){
   const old = $('.toast');
   if(old) old.remove();
@@ -105,8 +140,12 @@ function toast(msg){
 /* ------------------------------------------------------------------ *
  * Endpoint helpers
  * ------------------------------------------------------------------ */
-// Accepts a bare host, host + /vN, or a full /chat/completions URL and
-// normalizes to the OpenAI chat-completions endpoint.
+/**
+ * Normalize a user-entered base URL to the OpenAI chat-completions endpoint.
+ * Accepts a bare host, host + /vN, or a full /chat/completions URL.
+ * @param {string} raw - user-entered base URL
+ * @returns {string} endpoint URL, or '' when input is empty
+ */
 function resolveEndpoint(raw){
   let u = String(raw || '').trim().replace(/\s+/g, '');
   if(!u) return '';
@@ -120,8 +159,13 @@ function authHeaders(cfg){
   if(cfg.apiKey && cfg.apiKey.trim()) h.Authorization = 'Bearer ' + cfg.apiKey.trim();
   return h;
 }
-// TypeError from fetch almost always means DNS/CORS/offline — surface a
-// friendlier message than the raw "Failed to fetch".
+/**
+ * Map a thrown fetch/stream error to a localized, user-friendly message.
+ * TypeError from fetch almost always means DNS/CORS/offline — surface a
+ * friendlier message than the raw "Failed to fetch".
+ * @param {*} err - caught error (may carry .status/.name)
+ * @returns {string} localized message
+ */
 function describeFetchError(err){
   if(err && err.name === 'AbortError') return t('err.stopped');
   if(err && err.status) return err.message;
@@ -131,6 +175,13 @@ function describeFetchError(err){
   return (err && err.message) || t('err.generic');
 }
 
+/**
+ * POST a chat completion and return the full reply text.
+ * @param {Array} messages - OpenAI-style [{role, content}] list
+ * @param {object} [opts] - {cfg, stream, maxTokens, signal, onDelta}; onDelta receives cumulative text
+ * @returns {Promise<string>} the complete reply text
+ * @throws {Error} on missing endpoint, HTTP failure, non-JSON body, or empty reply
+ */
 async function chat(messages, opts){
   opts = opts || {};
   const cfg = opts.cfg || S.cfg;
@@ -228,6 +279,10 @@ async function chat(messages, opts){
 /* ------------------------------------------------------------------ *
  * Prompting
  * ------------------------------------------------------------------ */
+/**
+ * Build the fixed Aunt Agony system prompt (persona, style, safety boundaries).
+ * @returns {string} prompt ending with the reply-language directive
+ */
 function systemPrompt(){
   return [
     'You are Aunt Agony, a warm, sharp, worldly agony aunt writing a modern advice column. People bring you relationship tangles, family friction, work humiliations, grief, loneliness, guilt and decisions they cannot make.',
@@ -253,6 +308,12 @@ function systemPrompt(){
   ].join('\n');
 }
 
+/**
+ * Assemble the API message list: system prompt plus history.
+ * Past assistant replies get their hidden FOLLOW-UPS block re-attached so the
+ * model keeps emitting the format; stored/displayed text stays clean.
+ * @returns {Array} [{role, content}] for the chat endpoint
+ */
 function buildApiMessages(){
   const out = [{ role:'system', content: systemPrompt() }];
   S.messages.forEach(m => {
@@ -269,10 +330,13 @@ function buildApiMessages(){
   return out;
 }
 
-// Split a raw model reply into the visible answer and the follow-up
-// questions appended after a "FOLLOW-UPS:" marker. Returns
-// { text, followUps } — followUps is empty when the marker is absent or
-// nothing parses, so callers can simply hide the suggestion chips.
+/**
+ * Split a raw model reply into the visible answer and the follow-up
+ * questions appended after a "FOLLOW-UPS:" marker.
+ * @param {string} raw - raw model reply
+ * @returns {{text:string, followUps:string[]}} followUps is empty when the
+ * marker is absent or nothing parses, so callers can hide the chips
+ */
 function parseReply(raw){
   const src = String(raw || '');
   const head = /(?:^|\n)[ \t>*#*_~\-]*(?:suggested[ \t]+)?follow[- ]?ups?\b[^\n:]{0,25}:/i.exec(src);
@@ -305,10 +369,14 @@ function parseReply(raw){
   return { text, followUps };
 }
 
-// After the first turn the model often forgets the hidden FOLLOW-UPS block,
-// so the chips are fetched in a separate, tiny request. They are written in
-// the reader's own voice — things they would tap and send next, never
-// questions the agony aunt is putting back to them.
+/**
+ * Render recent history as a compact READER/AUNT AGONY transcript for the
+ * chip request. The model often forgets the hidden FOLLOW-UPS block after
+ * the first turn, so chips are fetched in a separate, tiny request written
+ * in the reader's own voice — things they would tap and send next, never
+ * questions the agony aunt is putting back to them.
+ * @returns {string} transcript lines joined by newlines
+ */
 function chipTranscript(){
   return S.messages
     .filter(m => m.text)
@@ -317,6 +385,11 @@ function chipTranscript(){
     .join('\n');
 }
 
+/**
+ * Build the non-streaming request that asks the model for three follow-up chips
+ * written in the reader's own voice (never questions back to them).
+ * @returns {Array} [{role, content}] request messages
+ */
 function chipMessages(){
   return [
     { role:'system', content:[
@@ -333,6 +406,12 @@ function chipMessages(){
   ];
 }
 
+/**
+ * Ask the model for follow-up chips and parse the JSON array (or loose lines)
+ * into a clean list of at most 3 chips.
+ * @returns {Promise<string[]>} chip texts
+ * @throws {Error} propagated from chat() on request failure
+ */
 async function suggestFollowUps(){
   const raw = String(await chat(chipMessages(), { stream:false, maxTokens:220 }) || '').trim();
   let list = [];
@@ -355,6 +434,12 @@ async function suggestFollowUps(){
 }
 
 let chipSeq = 0;
+/**
+ * Fetch follow-up chips for the latest reply and attach them, but only if that
+ * reply is still the last message and no turn is running.
+ * @param {object} reply - assistant message record to mutate
+ * Side effects: sets reply.followUps, saves, re-renders; chip failures are swallowed.
+ */
 async function fillFollowUps(reply){
   const seq = ++chipSeq;
   try {
@@ -394,20 +479,38 @@ const ASR = {
   lang: ''
 };
 
+/**
+ * Lazy DOM accessors for the dictation overlay elements.
+ * Each getter re-queries so it survives view re-renders.
+ */
 const V = {
+  /** @returns {Element|null} recording overlay wrapper */
   wrap: () => $('#recWrap'),
+  /** @returns {Element|null} elapsed-time label */
   timer: () => $('#recTimer'),
+  /** @returns {Element|null} status hint line */
   hint: () => $('#recHint'),
+  /** @returns {Element|null} model-status note under the mic button */
   note: () => $('#voiceNote'),
+  /** @returns {Element|null} setup-screen mic button */
   micSetup: () => $('#micSetup'),
+  /** @returns {Element|null} chat-composer mic button */
   micChat: () => $('#micChat')
 };
 
+/**
+ * Lazily import the transformers.js module from the esm.sh CDN.
+ * @returns {Promise<object>} the module namespace
+ */
 async function vTransformers(){
   if(!ASR.transformers) ASR.transformers = await import(ASR.TRANSFORMERS_URL);
   return ASR.transformers;
 }
 
+/**
+ * Choose the Whisper execution device: WebGPU when an adapter exists, else WASM.
+ * @returns {Promise<string>} 'webgpu' or 'wasm'
+ */
 async function vPickDevice(){
   try {
     if(navigator.gpu){
@@ -418,6 +521,10 @@ async function vPickDevice(){
   return 'wasm';
 }
 
+/**
+ * Repaint the mic buttons and voice status note from ASR state.
+ * Side effects: DOM classes, labels, aria attributes and note innerHTML.
+ */
 function vPaint(){
   const loading = ASR.status === 'loading';
   const rec = ASR.recording;
@@ -447,6 +554,11 @@ function vPaint(){
   }
 }
 
+/**
+ * Load the Whisper pipeline once. Tries fp16 then fp32 WebGPU, then q8 WASM;
+ * the loadSeq guard discards results if a newer load or disable superseded it.
+ * @returns {Promise<boolean>} true when the transcriber is ready
+ */
 async function vLoadModel(){
   if(ASR.transcriber) return true;
   if(!ASR.enabled) return false;
@@ -454,6 +566,10 @@ async function vLoadModel(){
   ASR.status = 'loading';
   ASR.progress = 0;
   vPaint();
+  /**
+   * Update ASR.progress during model download; ignored once a newer load started.
+   * @param {object} p - transformers.js progress event
+   */
   const onProgress = (p) => {
     if(seq !== ASR.loadSeq) return;
     if(p && p.status === 'progress' && typeof p.progress === 'number'){
@@ -506,6 +622,11 @@ const SOT_ID = 50258; // <|startoftranscript|>
 let LANG_IDS = []; // [tokenId, langKey] pairs inverted from lang_to_id
 const TASK_IDS = { transcribe: 50359, translate: 50358 };
 
+/**
+ * Invert the model's lang_to_id / task_to_id generation config into lookup tables.
+ * Falls back to the standard whisper language-id range when config is absent.
+ * Side effects: fills LANG_IDS and TASK_IDS.
+ */
 function initLangMaps(){
   try {
     const gc = ASR.transcriber && ASR.transcriber.model && ASR.transcriber.model.generation_config || {};
@@ -521,6 +642,12 @@ function initLangMaps(){
   }
 }
 
+/**
+ * Decode a recorded blob to an AudioBuffer.
+ * @param {Blob} blob - recorded audio
+ * @returns {Promise<AudioBuffer>} decoded audio
+ * Falls back to a real AudioContext when OfflineAudioContext cannot decode.
+ */
 async function decodeToAudioBuffer(blob){
   const bytes = await blob.arrayBuffer();
   try {
@@ -535,8 +662,12 @@ async function decodeToAudioBuffer(blob){
   }
 }
 
-// Offline render doubles as a resampler: render the source at 16kHz mono,
-// which is the rate and channel count Whisper expects.
+/**
+ * Render an AudioBuffer to 16 kHz mono Float32 PCM — the rate and channel
+ * count Whisper expects. Offline render doubles as the resampler.
+ * @param {AudioBuffer} buffer - decoded audio
+ * @returns {Promise<Float32Array>} mono PCM samples at 16kHz
+ */
 async function resample16k(buffer){
   const frames = Math.max(1, Math.ceil(buffer.duration * ASR.SR));
   const offline = new OfflineAudioContext(1, frames, ASR.SR);
@@ -548,9 +679,13 @@ async function resample16k(buffer){
   return rendered.getChannelData(0);
 }
 
-// Simple energy VAD: RMS per 25ms frame hopped every 10ms. Threshold is
-// 3.5× the 20th-percentile (noise floor) with an absolute floor so silent
-// recordings don't produce phantom speech regions.
+/**
+ * Detect speech regions with a simple energy VAD: RMS per 25ms frame hopped
+ * every 10ms. Threshold is 3.5x the 20th-percentile (noise floor) with an
+ * absolute floor so silent recordings don't produce phantom speech regions.
+ * @param {Float32Array} pcm - 16kHz mono PCM
+ * @returns {Array} [startSample, endSample] regions, bridged and padded
+ */
 function vadSegments(pcm){
   const frame = Math.floor(ASR.SR * 0.025);
   const hop = Math.floor(ASR.SR * 0.010);
@@ -587,8 +722,12 @@ function vadSegments(pcm){
     .filter(([a, b]) => (b - a) / ASR.SR >= 0.3);
 }
 
-// Whisper language ID: run the encoder once with only the SOT decoder
-// token, then take the argmax over the language-token logits.
+/**
+ * Guess the spoken language: run the Whisper encoder once with only the
+ * SOT decoder token, then take the argmax over the language-token logits.
+ * @param {Float32Array} segment - 16kHz mono PCM segment
+ * @returns {Promise<number>} language token id
+ */
 async function detectLangId(segment){
   const t = ASR.transcriber;
   const features = await t.processor(segment);
@@ -614,6 +753,13 @@ async function detectLangId(segment){
 const CJK_RE = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]/;
 // CJK scripts have no inter-word spaces — don't insert one at a script
 // boundary or the transcript gets corrupted.
+/**
+ * Join two transcript fragments with a space, except at a CJK script
+ * boundary where scripts have no inter-word spaces.
+ * @param {string} acc - accumulated text so far
+ * @param {string} add - next fragment
+ * @returns {string} joined text
+ */
 function joinSegmentText(acc, add){
   if(!acc) return add;
   if(!add) return acc;
@@ -621,9 +767,14 @@ function joinSegmentText(acc, add){
   return acc + (needSpace ? ' ' : '') + add;
 }
 
-// Per-segment VAD path: detect each phrase's language via encoder logits
-// and pin it with decoder_input_ids so Whisper doesn't guess mid-recording.
-// Falls back to a single pass if VAD or language detection fails.
+/**
+ * Transcribe 16kHz mono PCM. With a pinned ASR.lang it runs one pass; else
+ * it tries per-phrase VAD, detecting each segment's language via encoder
+ * logits and pinning it with decoder_input_ids so Whisper doesn't guess
+ * mid-recording. Falls back to a single pass if VAD or detection fails.
+ * @param {Float32Array} pcm - 16kHz mono PCM
+ * @returns {Promise<string>} transcript text
+ */
 async function vTranscribePcm(pcm){
   if(ASR.lang){
     const out = await ASR.transcriber(pcm, {
@@ -660,6 +811,12 @@ async function vTranscribePcm(pcm){
   return (out.text || '').trim();
 }
 
+/**
+ * Decode, resample and transcribe a recorded blob.
+ * @param {Blob} blob - recorded audio
+ * @returns {Promise<string>} transcript text
+ * @throws {Error} on undecodable or empty audio
+ */
 async function vTranscribeBlob(blob){
   const buffer = await decodeToAudioBuffer(blob);
   if(!buffer || !buffer.length) throw new Error(t('err.decodeAudio'));
@@ -667,7 +824,11 @@ async function vTranscribeBlob(blob){
   return vTranscribePcm(pcm);
 }
 
-// Opus-first mime preference; isTypeSupported is the only reliable test.
+/**
+ * Pick the best MediaRecorder mime type, preferring Opus; isTypeSupported is
+ * the only reliable test.
+ * @returns {string} supported mime type, or '' for the browser default
+ */
 function vPickMime(){
   const candidates = [
     'audio/webm;codecs=opus', 'audio/webm',
@@ -677,12 +838,23 @@ function vPickMime(){
   return candidates.find(mime => window.MediaRecorder && MediaRecorder.isTypeSupported(mime)) || '';
 }
 
+/**
+ * Format elapsed seconds as m:ss for the recording timer.
+ * @param {number} total - seconds
+ * @returns {string} e.g. '1:05'
+ */
 function fmtClock(total){
   const m = Math.floor(total / 60);
   const s = Math.floor(total % 60);
   return m + ':' + String(s).padStart(2, '0');
 }
 
+/**
+ * Start a dictation take: ensure the model and mic are ready, then record into
+ * ASR.chunks with a 3-minute hard cap. 'send' vs 'cancel' is decided at stop.
+ * @param {string} target - 'setup' or 'chat', selects which input gets the text
+ * Side effects: getUserMedia, MediaRecorder, ASR state, DOM overlay, interval timer.
+ */
 async function vStart(target){
   if(!ASR.enabled){ toast(t('toast.voiceOff')); openSettings(); return; }
   if(ASR.recording || ASR.status === 'transcribing') return;
@@ -741,20 +913,37 @@ async function vStart(target){
   vPaint();
 }
 
+/**
+ * Refresh the recording timer display.
+ * Side effect: DOM textContent.
+ */
 function vTick(){
   const t = V.timer();
   if(t) t.textContent = fmtClock((Date.now() - ASR.recStart) / 1000);
 }
 
+/**
+ * Stop the MediaRecorder, which asynchronously triggers vOnStop.
+ * Side effect: recorder.stop().
+ */
 function vStop(){
   if(ASR.recorder && ASR.recorder.state !== 'inactive') ASR.recorder.stop();
 }
 
+/**
+ * Discard the current take: mark the pending action 'cancel' and stop recording.
+ * Side effects: ASR.recAction, recorder.stop() via vStop().
+ */
 function vCancel(){
   ASR.recAction = 'cancel';
   vStop();
 }
 
+/**
+ * Handle recorder stop: 'send' takes are transcribed and inserted into the target
+ * input; 'cancel' takes are discarded without transcribing.
+ * Side effects: ASR status, DOM overlay, toast, input value.
+ */
 async function vOnStop(){
   const action = ASR.recAction || 'send';
   ASR.recording = false;
@@ -790,6 +979,12 @@ async function vOnStop(){
 
 function asrReady(){ return !!ASR.transcriber; }
 
+/**
+ * Append dictated text to the target input, persist the draft and focus the field.
+ * @param {string} text - transcript to append
+ * @param {string} target - 'setup' (draft) or 'chat' (composer)
+ * Side effects: input value, S.draft, save(), focus, toast.
+ */
 function vInsert(text, target){
   const input = target === 'chat' ? $('#chatInput') : $('#qInput');
   const current = input.value.trim();
@@ -799,6 +994,12 @@ function vInsert(text, target){
   toast(t('toast.voiceAdded'));
 }
 
+/**
+ * Enable or disable dictation. Disabling bumps loadSeq so an in-flight model
+ * load result is discarded and the status resets to idle.
+ * @param {boolean} on
+ * Side effects: ASR.enabled/status, vPaint().
+ */
 function setVoiceEnabled(on){
   ASR.enabled = !!on;
   if(!ASR.enabled){ ASR.loadSeq++; ASR.status = 'idle'; }
@@ -808,7 +1009,12 @@ function setVoiceEnabled(on){
 /* ------------------------------------------------------------------ *
  * Markdown-lite (Aunt Agony's replies)
  * ------------------------------------------------------------------ */
-// Escape first, then apply markdown — output is safe to inject as HTML.
+/**
+ * Escape first, then apply a tiny markdown subset (code, bold, italic) —
+ * output is safe to inject as HTML.
+ * @param {string} s - plain text
+ * @returns {string} HTML with <code>/<strong>/<em> markup
+ */
 function inlineMd(s){
   return esc(s)
     .replace(/`([^`]+)`/g, '<code>$1</code>')
@@ -816,6 +1022,12 @@ function inlineMd(s){
     .replace(/(^|[\s(])\*([^*\n]+)\*/g, '$1<em>$2</em>');
 }
 
+/**
+ * Render reply text as HTML: blank-line-separated blocks become single-line
+ * headings, bullet/numbered lists, or paragraphs with <br> line joins.
+ * @param {string} text - raw model reply
+ * @returns {string} HTML safe to inject (inlineMd escapes first)
+ */
 function mdToHtml(text){
   const src = String(text || '').replace(/\r/g, '').trim();
   if(!src) return '';
@@ -842,6 +1054,11 @@ const thinkingHtml = '<div class="thinking" role="status"><span>' + t('chat.thin
 
 function aiReady(){ return !!(S.cfg.baseUrl && S.cfg.model); }
 
+/**
+ * Update the header status pill, settings/connect buttons and setup hint to
+ * reflect whether an AI endpoint is configured.
+ * Side effects: DOM classes, hidden flags, textContent.
+ */
 function renderHeader(){
   const configured = aiReady();
   $('#statusPill').hidden = !configured;
@@ -856,6 +1073,11 @@ function renderHeader(){
   $('#askBtn').disabled = !configured;
 }
 
+/**
+ * Populate the setup view: draft text into the letter box and the resume card
+ * (with message count) when a conversation already exists.
+ * Side effects: DOM values and hidden flags.
+ */
 function renderSetup(){
   $('#qInput').value = S.draft;
   const card = $('#resumeCard');
@@ -869,7 +1091,11 @@ function renderSetup(){
   vPaint();
 }
 
-// Short timestamp for a message: time only for today, date + time older.
+/**
+ * Format a message timestamp: time only for today, date + time for older.
+ * @param {number} ts - epoch milliseconds (falsy yields '')
+ * @returns {string} localized timestamp
+ */
 function fmtStamp(ts){
   if(!ts) return '';
   const d = new Date(ts);
@@ -878,6 +1104,13 @@ function fmtStamp(ts){
   return d.toLocaleDateString(undefined, { month:'short', day:'numeric' }) + ' · ' + time;
 }
 
+/**
+ * Render one message bubble: user text is escaped, assistant text goes through
+ * markdown; an empty last assistant bubble shows the thinking indicator.
+ * @param {object} m - message record {role, text, ts}
+ * @param {boolean} isLast - whether this is the final message in the thread
+ * @returns {string} HTML for the message
+ */
 function msgHtml(m, isLast){
   const stamp = m.ts ? '<div class="msgTime">' + fmtStamp(m.ts) + '</div>' : '';
   if(m.role === 'user'){
@@ -892,6 +1125,11 @@ function msgHtml(m, isLast){
     '<div class="bubble md">' + body + '</div>' + stamp + '</div></div>';
 }
 
+/**
+ * Re-render the whole message thread plus the follow-up chips row and error
+ * banner. Chips only show when idle, error-free, and the last message has them.
+ * Side effects: DOM innerHTML/hidden/textContent.
+ */
 function renderThread(){
   const thread = $('#thread');
   const lastIndex = S.messages.length - 1;
@@ -916,9 +1154,13 @@ function renderThread(){
   updateSend();
 }
 
-// Streaming re-render: only touch the last bubble, and only auto-scroll
-// when the user is already near the bottom (don't yank them down).
 let paintRaf = 0;
+/**
+ * Coalesce streaming updates into one rAF paint of the last assistant bubble.
+ * Only touches the last bubble, and only auto-scrolls when the user is
+ * already near the bottom (don't yank them down).
+ * Side effects: schedules requestAnimationFrame; updates DOM innerHTML.
+ */
 function schedulePaint(){
   if(paintRaf) return;
   paintRaf = requestAnimationFrame(() => {
@@ -933,20 +1175,41 @@ function schedulePaint(){
   });
 }
 
+/**
+ * Whether the thread is scrolled within 180px of the bottom (the threshold used
+ * to decide auto-scroll during streaming).
+ * @returns {boolean}
+ */
 function isNearBottom(){
   const t = $('#thread');
   return t.scrollHeight - t.scrollTop - t.clientHeight < 180;
 }
+/**
+ * Scroll the thread to the bottom, but only when already near it unless forced —
+ * avoids yanking the view while the user reads history.
+ * @param {boolean} force - scroll regardless of position
+ * Side effect: DOM scrollTop.
+ */
 function scrollBottom(force){
   const t = $('#thread');
   if(force || isNearBottom()) t.scrollTop = t.scrollHeight;
 }
+/**
+ * Auto-grow a textarea to fit content, capped at ~138px before it scrolls.
+ * @param {HTMLElement} el - input element (no-op when falsy)
+ * Side effect: el.style.height.
+ */
 function grow(el){
   if(!el) return;
   el.style.height = 'auto';
   el.style.height = Math.min(el.scrollHeight, 138) + 'px';
 }
 
+/**
+ * Refresh composer buttons (send/stop/ask) and textarea height from the
+ * input text, busy flag and endpoint readiness.
+ * Side effects: DOM disabled/hidden flags, grow().
+ */
 function updateSend(){
   const input = $('#chatInput');
   const has = input.value.trim().length > 0;
@@ -957,6 +1220,12 @@ function updateSend(){
   grow(input);
 }
 
+/**
+ * Switch between the 'setup' and 'chat' views, re-rendering the active one and
+ * toggling the body 'chatting' class.
+ * @param {string} which - 'setup' or 'chat'
+ * Side effects: DOM hidden flags, scroll position.
+ */
 function showView(which){
   const isChat = which === 'chat';
   $('#setupView').hidden = isChat;
@@ -975,8 +1244,14 @@ function showView(which){
  * Confirm dialog — promise-based replacement for window.confirm()
  * ------------------------------------------------------------------ */
 let confirmResolve = null;
-// Promise-based confirm(); a second call auto-resolves the pending one as
-// false so overlapping dialogs can't deadlock.
+/**
+ * Show the confirm sheet and resolve a promise with the user's choice.
+ * A second call auto-resolves the pending one as false so overlapping
+ * dialogs can't deadlock.
+ * @param {object} [opts] - {title, message, ok} label overrides
+ * @returns {Promise<boolean>} true on confirm, false on cancel/replace
+ * Side effects: DOM sheet, focus, confirmResolve.
+ */
 function confirmDialog(opts){
   opts = opts || {};
   return new Promise(resolve => {
@@ -989,6 +1264,11 @@ function confirmDialog(opts){
     $('#confirmOk').focus();
   });
 }
+/**
+ * Hide the confirm sheet and resolve its pending promise.
+ * @param {boolean} result - value passed to the confirmDialog promise
+ * Side effects: DOM hidden flag, confirmResolve.
+ */
 function closeConfirm(result){
   if($('#confirmSheet').hidden) return;
   $('#confirmSheet').hidden = true;
@@ -1000,6 +1280,12 @@ function closeConfirm(result){
 /* ------------------------------------------------------------------ *
  * Conversation
  * ------------------------------------------------------------------ */
+/**
+ * Append a user message and start a reply turn. No-ops while busy, on empty
+ * text, or when no endpoint is configured (opens settings instead).
+ * @param {string} text - the user's letter/message
+ * Side effects: S.messages, save(), view switch, runTurn().
+ */
 async function sendMessage(text){
   const clean = String(text || '').trim();
   if(S.busy || !clean) return;
@@ -1015,6 +1301,14 @@ async function sendMessage(text){
   await runTurn();
 }
 
+/**
+ * Stream an assistant reply into a placeholder message: pushes an empty
+ * bubble for deltas to paint into, then splits off the hidden FOLLOW-UPS
+ * block, stores chips, and falls back to a separate chip fetch when the
+ * model skipped the block.
+ * Side effects: S.messages/S.busy/S.error/S.abort, save(), renderThread().
+ * Aborting keeps partial text; errors surface via S.error and retry().
+ */
 async function runTurn(){
   if(S.busy) return;
   const last = S.messages[S.messages.length - 1];
@@ -1074,6 +1368,11 @@ async function runTurn(){
   }
 }
 
+/**
+ * Validate the setup letter and begin the conversation, confirming first when
+ * history exists so the old thread is not silently cleared.
+ * Side effects: S.messages/S.draft, save(), sendMessage().
+ */
 async function startLetter(){
   const text = $('#qInput').value.trim();
   if(!text){
@@ -1100,6 +1399,11 @@ async function startLetter(){
   sendMessage(text);
 }
 
+/**
+ * Re-run the last user turn: pops an empty assistant placeholder left by a
+ * failed turn, then calls runTurn(). No-op while busy or without a user tail.
+ * Side effects: S.messages, S.error, runTurn().
+ */
 function retry(){
   if(S.busy) return;
   const last = S.messages[S.messages.length - 1];
@@ -1109,6 +1413,10 @@ function retry(){
   runTurn();
 }
 
+/**
+ * Abort any in-flight reply, confirm, then reset to a blank setup view.
+ * Side effects: S.abort/S.busy/S.messages/S.draft, save(), showView().
+ */
 async function newLetter(){
   if(S.busy && S.abort) S.abort.abort();
   if(S.messages.length && !(await confirmDialog({
@@ -1129,6 +1437,11 @@ async function newLetter(){
 /* ------------------------------------------------------------------ *
  * Settings
  * ------------------------------------------------------------------ */
+/**
+ * Apply the light/dark theme to <html data-theme>, the theme-color meta and
+ * the toggle button's label/tooltip.
+ * Side effects: DOM attributes.
+ */
 function applyTheme(){
   const dark = S.theme === 'dark';
   document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
@@ -1142,6 +1455,11 @@ function applyTheme(){
   }
 }
 
+/**
+ * Populate the settings sheet from S.cfg (key masked, chips cleared, test
+ * result reset) and show it with focus on the URL field.
+ * Side effects: DOM values, hidden flags, focus.
+ */
 function openSettings(){
   $('#cfgUrl').value = S.cfg.baseUrl || '';
   $('#cfgKey').value = S.cfg.apiKey || '';
@@ -1160,16 +1478,30 @@ function openSettings(){
   setTimeout(() => $('#cfgUrl').focus(), 60);
 }
 
+/**
+ * Hide the settings sheet and clear its open marker (used by Escape handling).
+ * Side effects: DOM hidden flag and dataset.
+ */
 function closeSettings(){
   $('#settingsSheet').hidden = true;
   delete $('#settingsForm').dataset.open;
 }
 
+/**
+ * Show the normalized chat-completions endpoint under the base-URL field,
+ * or an em dash when the field is empty.
+ * Side effect: DOM textContent.
+ */
 function updateResolved(){
   const raw = $('#cfgUrl').value.trim();
   $('#cfgResolved').textContent = raw ? resolveEndpoint(raw) : '—';
 }
 
+/**
+ * Read the settings form into a cfg object. Bare hostnames get https:// so
+ * users can paste 'host/v1' directly.
+ * @returns {object} {baseUrl, apiKey, model, temperature, voice}
+ */
 function readSettingsForm(){
   let url = $('#cfgUrl').value.trim();
   // Bare hostnames get https:// so users can paste "host/v1" directly.
@@ -1183,12 +1515,23 @@ function readSettingsForm(){
   };
 }
 
+/**
+ * Show a test-connection result line with an optional 'ok'/'bad' style class.
+ * @param {string} msg - result text
+ * @param {string} [kind] - style suffix
+ * Side effects: DOM textContent/className.
+ */
 function setTest(msg, kind){
   const el = $('#testResult');
   el.textContent = msg;
   el.className = 'testResult' + (kind ? ' ' + kind : '');
 }
 
+/**
+ * Send a one-word probe through chat() with the form's cfg and report
+ * success or the mapped error in the settings sheet.
+ * Side effects: setTest() output.
+ */
 async function testConnection(){
   const cfg = readSettingsForm();
   if(!cfg.baseUrl || !cfg.model){ setTest(t('settings.testNeedBoth'), 'bad'); return; }
@@ -1201,6 +1544,11 @@ async function testConnection(){
   }
 }
 
+/**
+ * GET /models from the configured endpoint and render clickable model-id
+ * chips (capped at 120) that fill the model field on click.
+ * Side effects: fetch, DOM chips, setTest().
+ */
 async function fetchModels(){
   const cfg = readSettingsForm();
   if(!cfg.baseUrl){ setTest(t('settings.needUrl'), 'bad'); return; }
@@ -1230,6 +1578,12 @@ async function fetchModels(){
 /* ------------------------------------------------------------------ *
  * Wiring
  * ------------------------------------------------------------------ */
+/**
+ * Attach every event listener: setup/composer forms, dictation controls,
+ * confirm and contact dialogs, settings fields, theme, Escape and
+ * beforeunload cleanup.
+ * Side effects: registers DOM/window listeners.
+ */
 function wire(){
   $('#setupForm').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -1377,6 +1731,11 @@ if(S.messages.length){
     const langFull = langBtn.querySelector('.lang-full');
     const langCode = langBtn.querySelector('.lang-code');
     const curFile = location.pathname.split('/').pop() || 'index.html';
+    /**
+     * Sync aria-selected and the button label (full name + short code) with the
+     * HTML file this page was served from.
+     * Side effects: DOM attributes and textContent.
+     */
     const markLang = () => {
       langItems.forEach(li => {
         const on = li.dataset.value === curFile;
@@ -1384,6 +1743,10 @@ if(S.messages.length){
         if (on) { langFull.textContent = li.dataset.full; langCode.textContent = li.dataset.code; }
       });
     };
+    /**
+     * Close the language menu and reset the button's aria-expanded.
+     * Side effects: DOM hidden flag and attribute.
+     */
     const closeLang = () => { langMenu.hidden = true; langBtn.setAttribute('aria-expanded', 'false'); };
     markLang();
     langBtn.addEventListener('click', e => {
@@ -1400,6 +1763,11 @@ if(S.messages.length){
   /* ---------- Share ---------- */
   // navigator.share where available (mobile share sheet); otherwise copy
   // the URL and confirm with a toast.
+  /**
+   * Share the page via navigator.share where available (mobile share sheet);
+   * otherwise copy the URL to the clipboard and confirm with a toast.
+   * Side effects: share sheet or clipboard write, toast.
+   */
   async function sharePage(){
     const data = { title: document.title, url: location.href };
     try {
@@ -1421,6 +1789,10 @@ if(S.messages.length){
   const contactStatus = document.getElementById('contactStatus');
   const cfSend = document.getElementById('cfSend');
 
+  /**
+   * Hide the contact sheet.
+   * Side effect: DOM hidden flag.
+   */
   function closeContact(){ if (contactSheet) contactSheet.hidden = true; }
   document.querySelectorAll('[data-contact-open]').forEach(btn => btn.addEventListener('click', () => {
     if (!contactSheet) return;
@@ -1435,6 +1807,12 @@ if(S.messages.length){
   if (contactForm) contactForm.addEventListener('submit', async ev => {
     ev.preventDefault();
     if (cfSend.disabled) return;
+    /**
+     * Render a validation or send result line inside the contact form.
+     * @param {string} msg - status text
+     * @param {boolean} ok - true for success styling, false for error
+     * Side effects: DOM hidden/textContent/className.
+     */
     const status = (msg, ok) => {
       contactStatus.hidden = false;
       contactStatus.textContent = msg;
