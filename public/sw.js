@@ -5,7 +5,7 @@
 // and allow-listed CDN hosts are cached; user-configured API calls are never
 // intercepted.
 
-const CACHE = 'agony-ai-v1';
+const CACHE = 'agony-ai-v2';
 
 // Origins we treat as immutable CDN assets (versioned URLs, safe to cache
 // aggressively). Covers Google Fonts and esm.sh (transformers.js for the

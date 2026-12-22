@@ -1,0 +1,280 @@
+---
+import { translate } from '../lib/i18n.js';
+import { localeOf, localizedHref } from '../lib/locales.js';
+
+const { lang = 'en' } = Astro.props;
+const t = (key, vars) => translate(lang, key, vars);
+const current = localeOf(lang);
+---
+
+<header class="topbar">
+  <div class="bar">
+    <button class="brand" id="brandHome" type="button" title={t('brand.home')} data-i18n-attr="title:brand.home">
+      <span class="seal" aria-hidden="true"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 33.5C10.8 27.2 7 22.8 7 17.8 7 13.9 10.1 11 13.8 11c2.3 0 4 1.2 6.2 3.7C22.2 12.2 23.9 11 26.2 11c3.7 0 6.8 2.9 6.8 6.8 0 5-3.8 9.4-13 15.7z" fill="currentColor"/></svg></span>
+      <span>
+        <span class="brandName">Agony AI</span>
+      </span>
+    </button>
+    <div class="barRight">
+      <button class="statusPill" id="statusPill" type="button" title={t('status.pillTitle')} data-i18n-attr="title:status.pillTitle">
+        <i></i><span id="statusText">No endpoint</span>
+      </button>
+      <button class="btn primary tiny connectBtn" id="connectBtn" type="button" hidden>
+        <svg class="connectIco" viewBox="5 1 14 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>
+        <span class="connectTxt" data-i18n="connect.btn">{t('connect.btn')}</span><span class="connectShort">AI</span>
+      </button>
+      <div class="lang-select" id="langSelect">
+        <button class="lang-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+          <span class="lang-full">{current.label}</span><span class="lang-code">{current.short}</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <ul class="lang-menu" role="listbox" hidden>
+          <li role="option" data-value={localizedHref('en')} data-full="English" data-code="EN" aria-selected={lang === 'en' ? 'true' : 'false'} data-lang="en">English</li>
+          <li role="option" data-value={localizedHref('zh')} data-full="中文" data-code="ZH" aria-selected={lang === 'zh' ? 'true' : 'false'} data-lang="zh">中文</li>
+          <li role="option" data-value={localizedHref('hi')} data-full="हिन्दी" data-code="HI" aria-selected={lang === 'hi' ? 'true' : 'false'} data-lang="hi">हिन्दी</li>
+          <li role="option" data-value={localizedHref('es')} data-full="Español" data-code="ES" aria-selected={lang === 'es' ? 'true' : 'false'} data-lang="es">Español</li>
+          <li role="option" data-value={localizedHref('fr')} data-full="Français" data-code="FR" aria-selected={lang === 'fr' ? 'true' : 'false'} data-lang="fr">Français</li>
+          <li role="option" data-value={localizedHref('id')} data-full="Bahasa Indonesia" data-code="ID" aria-selected={lang === 'id' ? 'true' : 'false'} data-lang="id">Bahasa Indonesia</li>
+          <li role="option" data-value={localizedHref('pt')} data-full="Português" data-code="PT" aria-selected={lang === 'pt' ? 'true' : 'false'} data-lang="pt">Português</li>
+          <li role="option" data-value={localizedHref('ru')} data-full="Русский" data-code="RU" aria-selected={lang === 'ru' ? 'true' : 'false'} data-lang="ru">Русский</li>
+          <li role="option" data-value={localizedHref('ar')} data-full="العربية" data-code="AR" aria-selected={lang === 'ar' ? 'true' : 'false'} data-lang="ar">العربية</li>
+          <li role="option" data-value={localizedHref('ja')} data-full="日本語" data-code="JA" aria-selected={lang === 'ja' ? 'true' : 'false'} data-lang="ja">日本語</li>
+          <li role="option" data-value={localizedHref('ko')} data-full="한국어" data-code="KO" aria-selected={lang === 'ko' ? 'true' : 'false'} data-lang="ko">한국어</li>
+          <li role="option" data-value={localizedHref('vn')} data-full="Tiếng Việt" data-code="VN" aria-selected={lang === 'vn' ? 'true' : 'false'} data-lang="vn">Tiếng Việt</li>
+        </ul>
+      </div>
+      <button class="shareBtn" id="shareBtn" type="button" data-i18n-attr="aria-label:nav.share;title:nav.share" aria-label={t('nav.share')} title={t('nav.share')}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span class="shareTxt" data-i18n="nav.share">{t('nav.share')}</span>
+      </button>
+      <button class="iconBtn" id="themeBtn" type="button" aria-label={t('theme.toDark')} title={t('theme.toDark')} data-i18n-attr="aria-label:theme.toDark;title:theme.toDark">
+        <svg class="iconSun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4L7 7M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg>
+        <svg class="iconMoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.2 8.2 0 019.5 4a8.3 8.3 0 1010.5 10.5z"/></svg>
+      </button>
+      <button class="iconBtn" id="settingsBtn" type="button" aria-label={t('settings.aria')} title={t('settings.aria')} data-i18n-attr="aria-label:settings.aria;title:settings.aria">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8M17 7h3M4 17h3M12 17h8"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ============ LETTER ============ -->
+  <section id="setupView" class="setupWrap">
+    <div class="setup">
+      <div class="hero">
+        <p class="eyebrow" data-i18n="hero.eyebrow">{t('hero.eyebrow')}</p>
+        <h1 data-i18n-html="hero.h1" set:html={t('hero.h1')}></h1>
+        <p class="lede" data-i18n="hero.lede">{t('hero.lede')}</p>
+        <ol class="steps">
+          <li><span>01</span><span data-i18n-html="step1" set:html={t('step1')}></span></li>
+          <li><span>02</span><span data-i18n-html="step2" set:html={t('step2')}></span></li>
+          <li><span>03</span><span data-i18n-html="step3" set:html={t('step3')}></span></li>
+        </ol>
+        <p class="signature" data-i18n-html="signature" set:html={t('signature')}></p>
+      </div>
+
+      <form class="letter" id="setupForm" novalidate>
+        <div class="resume" id="resumeCard" hidden>
+          <div>
+            <b id="resumeTitle">A letter in progress</b>
+            <span id="resumeMeta">0 messages</span>
+          </div>
+          <button class="btn ghost tiny" id="resumeBtn" type="button" data-i18n="resume.btn">{t('resume.btn')}</button>
+        </div>
+
+        <div class="letterHead">
+          <span class="letterTo" data-i18n="letter.to">{t('letter.to')}</span>
+          <span class="stepLabel" data-i18n-html="step.label" set:html={t('step.label')}></span>
+        </div>
+
+        <div class="ruled">
+          <textarea id="qInput" maxlength="2000" aria-label={t('q.aria')} data-i18n-attr="aria-label:q.aria;placeholder:q.placeholder" placeholder={t('q.placeholder')}></textarea>
+        </div>
+
+        <div class="voiceRow">
+          <button class="micBtn" id="micSetup" type="button" aria-label={t('mic.setupAria')} data-i18n-attr="aria-label:mic.setupAria">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.2a3.2 3.2 0 0 0 3.2-3.2V5.6a3.2 3.2 0 0 0-6.4 0V11a3.2 3.2 0 0 0 3.2 3.2Z"/><path d="M18 11a6 6 0 0 1-12 0M12 17.2V21M8.6 21h6.8"/></svg>
+            <span id="micSetupLabel" data-i18n="mic.speak">{t('mic.speak')}</span>
+          </button>
+          <p class="voiceNote" id="voiceNote" data-i18n="voice.noteIdle">{t('voice.noteIdle')}</p>
+        </div>
+
+        <div class="beginRow">
+          <button class="btn primary" id="askBtn" type="submit" data-i18n="ask.btn">{t('ask.btn')}</button>
+          <button class="btn ghost" id="setupSettings" type="button" data-i18n="setup.settings">{t('setup.settings')}</button>
+        </div>
+        <p class="fine" id="setupStatus"></p>
+        <p class="fine" data-i18n-html="crisis" set:html={t('crisis')}></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ CHAT ============ -->
+  <section id="chatView" class="chatView" hidden aria-label={t('chat.aria')} data-i18n-attr="aria-label:chat.aria">
+    <div class="chatBar">
+      <button class="miniBtn" id="homeBtn" type="button" data-i18n="chat.home">{t('chat.home')}</button>
+      <div class="barMeta"><span class="tag" id="chatTag" data-i18n="chat.tag">{t('chat.tag')}</span></div>
+      <button class="miniBtn" id="newBtn" type="button" data-i18n="chat.new">{t('chat.new')}</button>
+    </div>
+
+    <div class="thread" id="thread" role="log" aria-live="polite" aria-label={t('chat.threadAria')} data-i18n-attr="aria-label:chat.threadAria"></div>
+
+    <div class="followUps" id="followUps" hidden></div>
+
+    <div class="errBanner" id="errBanner" hidden>
+      <p id="errText"></p>
+      <button id="retryBtn" type="button" data-i18n="chat.retry">{t('chat.retry')}</button>
+    </div>
+
+    <div class="composerWrap">
+      <form class="composer" id="composerForm">
+        <button class="cBtn" id="micChat" type="button" aria-label={t('mic.chatAria')} title={t('voice.dictate')} data-i18n-attr="aria-label:mic.chatAria;title:voice.dictate">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.2a3.2 3.2 0 0 0 3.2-3.2V5.6a3.2 3.2 0 0 0-6.4 0V11a3.2 3.2 0 0 0 3.2 3.2Z"/><path d="M18 11a6 6 0 0 1-12 0M12 17.2V21M8.6 21h6.8"/></svg>
+        </button>
+        <textarea id="chatInput" rows="1" maxlength="2000" placeholder={t('chat.placeholder')} aria-label={t('chat.inputAria')} data-i18n-attr="placeholder:chat.placeholder;aria-label:chat.inputAria"></textarea>
+        <button class="sendBtn stop" id="stopBtn" type="button" aria-label={t('chat.stopAria')} title={t('chat.stopTitle')} hidden data-i18n-attr="aria-label:chat.stopAria;title:chat.stopTitle">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.8"/></svg>
+        </button>
+        <button class="sendBtn" id="sendBtn" type="submit" aria-label={t('chat.sendAria')} title={t('chat.sendTitle')} disabled data-i18n-attr="aria-label:chat.sendAria;title:chat.sendTitle">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5v-15M5.5 11 12 4.5 18.5 11"/></svg>
+        </button>
+      </form>
+      <p class="composerNote" data-i18n="composer.note">{t('composer.note')}</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" id="foot">
+  <div class="footIcons">
+    <button class="footIcon" id="footShare" type="button" data-i18n-attr="aria-label:foot.share;title:foot.share" aria-label={t('foot.share')} title={t('foot.share')}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
+    <button class="footIcon" id="contactBtn" data-contact-open type="button" data-i18n-attr="aria-label:foot.contact;title:foot.contact" aria-label={t('foot.contact')} title={t('foot.contact')}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></button>
+    <a class="footIcon" href="https://github.com/jctansg" target="_blank" rel="noopener" data-i18n-attr="aria-label:foot.gh;title:foot.gh" aria-label={t('foot.gh')} title={t('foot.gh')}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.75 2.69 1.25 3.34.95.11-.74.4-1.25.72-1.53-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a>
+  </div>
+</footer>
+
+<!-- ============ RECORDER ============ -->
+<div class="recWrap" id="recWrap" hidden>
+  <div class="recCard" role="dialog" aria-label={t('rec.aria')} data-i18n-attr="aria-label:rec.aria">
+    <span class="recDot" aria-hidden="true"></span>
+    <div class="recText">
+      <b data-i18n="rec.listening">{t('rec.listening')}</b>
+      <span id="recHint" data-i18n="rec.hint">{t('rec.hint')}</span>
+    </div>
+    <span class="recTimer" id="recTimer">0:00</span>
+    <div class="recActions">
+      <button class="btn ghost tiny" id="recCancel" type="button" data-i18n="rec.cancel">{t('rec.cancel')}</button>
+      <button class="btn primary tiny" id="recDone" type="button" data-i18n="rec.done">{t('rec.done')}</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SETTINGS ============ -->
+<div class="sheet" id="confirmSheet" hidden>
+  <div class="sheetBackdrop" data-confirm-cancel></div>
+  <div class="sheetPanel confirmPanel" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <div class="sheetHead">
+      <div>
+        <h2 id="confirmTitle" data-i18n="confirm.title">{t('confirm.title')}</h2>
+        <p id="confirmText"></p>
+      </div>
+    </div>
+    <div class="confirmActions">
+      <button class="btn ghost" type="button" data-confirm-cancel data-i18n="confirm.cancel">{t('confirm.cancel')}</button>
+      <button class="btn primary" type="button" id="confirmOk" data-i18n="confirm.ok">{t('confirm.ok')}</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="settingsSheet" hidden>
+  <div class="sheetBackdrop" data-close-settings></div>
+  <form class="sheetPanel" id="settingsForm" novalidate aria-labelledby="settingsTitle">
+    <div class="sheetHead">
+      <div>
+        <h2 id="settingsTitle" data-i18n="settings.title">{t('settings.title')}</h2>
+        <p data-i18n="settings.sub">{t('settings.sub')}</p>
+      </div>
+      <button class="closeBtn" type="button" data-close-settings aria-label={t('settings.closeAria')} data-i18n-attr="aria-label:settings.closeAria">✕</button>
+    </div>
+
+    <div class="field" style="margin-top:0">
+      <label for="cfgUrl"><span data-i18n="settings.url">{t('settings.url')}</span> <span>https://…</span></label>
+      <input class="input" id="cfgUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://api.openai.com/v1">
+      <p class="hintLine"><span data-i18n="settings.resolved">{t('settings.resolved')}</span> <code id="cfgResolved">—</code></p>
+    </div>
+
+    <div class="field">
+      <label for="cfgKey"><span data-i18n="settings.key">{t('settings.key')}</span> <span data-i18n="settings.keyNote">{t('settings.keyNote')}</span></label>
+      <div class="keyRow">
+        <input class="input" id="cfgKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-…">
+        <button class="btn ghost tiny" id="toggleKey" type="button" data-i18n="settings.show">{t('settings.show')}</button>
+      </div>
+      <p class="hintLine" data-i18n="settings.keyHint">{t('settings.keyHint')}</p>
+    </div>
+
+    <div class="field">
+      <label for="cfgModel"><span data-i18n="settings.model">{t('settings.model')}</span> <span data-i18n="settings.modelNote">{t('settings.modelNote')}</span></label>
+      <div class="keyRow">
+        <input class="input" id="cfgModel" type="text" autocomplete="off" spellcheck="false" placeholder="gpt-4o-mini">
+        <button class="btn ghost tiny" id="fetchModels" type="button" data-i18n="settings.list">{t('settings.list')}</button>
+      </div>
+      <div class="modelChips" id="modelChips" hidden></div>
+    </div>
+
+    <div class="field">
+      <label for="cfgTemp"><span data-i18n="settings.temp">{t('settings.temp')}</span> <span data-i18n="settings.tempNote">{t('settings.tempNote')}</span></label>
+      <div class="keyRow" style="align-items:center">
+        <input id="cfgTemp" type="range" min="0" max="1.2" step="0.05" value="0.7" style="flex:1 1 auto;accent-color:var(--accent);height:24px">
+        <span id="cfgTempVal" style="font-family:var(--mono);font-size:11px;color:var(--ink-2);min-width:34px;text-align:right">0.70</span>
+      </div>
+    </div>
+
+    <div class="toggleRow">
+      <div class="tl">
+        <label for="cfgVoice" data-i18n="settings.voiceLabel">{t('settings.voiceLabel')}</label>
+        <p class="th" data-i18n="settings.voiceDesc">{t('settings.voiceDesc')}</p>
+      </div>
+      <input type="checkbox" class="switch" id="cfgVoice">
+    </div>
+
+    <div class="sheetFoot">
+      <button class="btn ghost" id="testConn" type="button" data-i18n="settings.test">{t('settings.test')}</button>
+      <button class="btn primary" type="submit" data-i18n="settings.save">{t('settings.save')}</button>
+      <div class="testResult" id="testResult"></div>
+    </div>
+
+    <p class="privacy" data-i18n-html="settings.privacy" set:html={t('settings.privacy')}></p>
+  </form>
+</div>
+
+
+
+
+<!-- ============================ CONTACT ============================ -->
+<div class="sheet" id="contactSheet" hidden>
+  <div class="sheetBackdrop" data-close-contact></div>
+  <div class="sheetPanel contactPanel" role="dialog" aria-modal="true" aria-labelledby="contactTitle">
+    <div class="sheetHead">
+      <h2 id="contactTitle" data-i18n="contact.title">{t('contact.title')}</h2>
+      <button class="closeBtn" type="button" data-close-contact aria-label="Close" title="Close">✕</button>
+    </div>
+    <form id="contactForm" novalidate>
+      <label class="cField"><span data-i18n="contact.name">{t('contact.name')}</span>
+        <input class="input" id="cfName" name="name" type="text" required maxlength="100" autocomplete="name">
+      </label>
+      <label class="cField"><span data-i18n="contact.email">{t('contact.email')}</span>
+        <input class="input" id="cfEmail" name="email" type="email" required maxlength="200" autocomplete="email">
+      </label>
+      <label class="cField"><span data-i18n="contact.message">{t('contact.message')}</span>
+        <textarea class="input" id="cfMessage" name="message" rows="5" required minlength="10" maxlength="5000"></textarea>
+      </label>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn primary cSend" id="cfSend" type="submit"><span data-i18n="contact.send">{t('contact.send')}</span></button>
+      <p class="cStatus" id="contactStatus" role="status" hidden></p>
+    </form>
+  </div>
+</div>
+
+<script>
+  import '../scripts/app.js';
+</script>

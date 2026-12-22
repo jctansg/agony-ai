@@ -1,0 +1,76 @@
+---
+import '../styles/global.css';
+import { buildSeo } from '../lib/seo.js';
+
+const { lang = 'en' } = Astro.props;
+const seo = buildSeo(lang);
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '') + '/';
+const jsonLd = JSON.stringify(seo.jsonLd).replace(/</g, '\\u003c');
+const FAVICON_DATA = "data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2040%2040%27%3E%3Crect%20width%3D%2740%27%20height%3D%2740%27%20rx%3D%2711%27%20fill%3D%27%25238e2a50%27%2F%3E%3Cpath%20d%3D%27M20%2033.5C10.8%2027.2%207%2022.8%207%2017.8%207%2013.9%2010.1%2011%2013.8%2011c2.3%200%204%201.2%206.2%203.7C22.2%2012.2%2023.9%2011%2026.2%2011c3.7%200%206.8%202.9%206.8%206.8%200%205-3.8%209.4-13%2015.7z%27%20fill%3D%27%2523fbe9ee%27%2F%3E%3C%2Fsvg%3E";
+---
+
+<!doctype html>
+<html lang={seo.htmlLang} dir={seo.dir} data-lang={seo.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <script is:inline>
+      /* Apply the saved theme before first paint to avoid a flash. */
+      try {
+        var saved = JSON.parse(localStorage.getItem('agony-ai') || 'null');
+        if (saved && saved.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      } catch (e) {}
+    </script>
+    <title>{seo.title}</title>
+    <meta name="description" content={seo.description} />
+    <meta name="keywords" content={seo.keywords} />
+    <meta name="author" content={seo.author} />
+    <meta name="robots" content={seo.robots} />
+    <meta name="theme-color" id="themeColor" content="#faf4ec" />
+    <meta name="color-scheme" content="light dark" />
+
+    <link rel="canonical" href={seo.canonical} />
+    {seo.alternates.map((alternate) => (
+      <link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />
+    ))}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={seo.canonical} />
+    <meta property="og:title" content={seo.title} />
+    <meta property="og:description" content={seo.ogDescription} />
+    <meta property="og:site_name" content={seo.siteName} />
+    <meta property="og:locale" content={seo.ogLocale} />
+    {seo.ogLocaleAlternates.map((locale) => (
+      <meta property="og:locale:alternate" content={locale} />
+    ))}
+    <meta property="og:image" content={seo.image.url} />
+    <meta property="og:image:width" content={String(seo.image.width)} />
+    <meta property="og:image:height" content={String(seo.image.height)} />
+    <meta property="og:image:type" content={seo.image.type} />
+    <meta property="og:image:alt" content={seo.image.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={seo.title} />
+    <meta name="twitter:description" content={seo.twitterDescription} />
+    <meta name="twitter:image" content={seo.image.url} />
+
+    <script type="application/ld+json" set:html={jsonLd} />
+
+    <link rel="icon" href={FAVICON_DATA} />
+    <link rel="icon" type="image/svg+xml" href={base + 'icon.svg'} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="manifest" href={base + 'manifest.webmanifest'} />
+  </head>
+  <body>
+    <slot />
+    <script is:inline define:vars={{ base }}>
+      /* Offline support: register the service worker once the page has loaded. */
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register(base + 'sw.js').catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>
